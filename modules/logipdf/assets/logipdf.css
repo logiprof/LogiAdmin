@@ -20,3 +20,10 @@
 	.logipdf { --logipdf-h: 75vh; }
 	.logipdf-name { flex-basis: 100%; }
 }
+/* Réglages d'affichage */
+.logipdf.logipdf-align-center { margin-left: auto; margin-right: auto; }
+.logipdf { display: flex; flex-direction: column; }
+.logipdf-bar-bottom .logipdf-bar { order: 2; }
+.logipdf-view.is-wide { align-items: flex-start; }
+.logipdf-single .logipdf-view { justify-content: flex-start; }
+.logipdf-bar-hidden .logipdf-view { padding-top: 12px; }

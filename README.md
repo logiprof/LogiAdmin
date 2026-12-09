@@ -1,4 +1,11 @@
-# LogiAdmin by LogiProf — 1.0.11
+# LogiAdmin by LogiProf — 1.0.12
+
+## Nouveautés 1.0.12
+
+- **LogiPDF : réglages d'affichage.** Sur la page LogiAdmin › LogiPDF, réglages du site : hauteur, largeur maximale et position, zoom à l'ouverture (largeur, page entière ou taille fixe en %), lecture en défilement ou une page à la fois, barre d'outils en haut, en bas ou masquée, boutons Télécharger et Plein écran, nom du PDF.
+- Chaque bloc « PDF (LogiPDF) » peut remplacer ces réglages (barre latérale de l'éditeur). Le code court accepte les mêmes options : [logipdf url="…" height="700" zoom="page" mode="single" toolbar="bottom" download="non"].
+- Nouveau bouton ↔ dans la barre : alterne entre « ajusté à la largeur » et « page entière ».
+- Les réglages des anciens blocs PDF Embedder (largeur, hauteur, barre) sont respectés. Bouton « Convertir en LogiPDF » (par contenu ou pour tous) pour les régler ensuite dans l'éditeur ; une révision est créée à chaque conversion.
 
 ## Nouveautés 1.0.11
 

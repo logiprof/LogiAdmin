@@ -3,6 +3,7 @@
 	'use strict';
 	if (!window.pdfjsLib || !window.LogiPDF) return;
 	window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.LogiPDF.worker;
+	const PT = 96 / 72; // taille réelle (100 %) : points PDF → pixels CSS
 
 	function setup(box) {
 		if (box.dataset.ready) return;
@@ -10,50 +11,69 @@
 		const view = box.querySelector('[data-view]');
 		const pageLabel = box.querySelector('[data-page]');
 		const src = box.dataset.src;
+		const single = box.dataset.mode === 'single';
+		const startZoom = box.dataset.zoom || 'width';
+		let fitMode = /^\d+$/.test(startZoom) ? 'pct' : startZoom; // width | page | pct
+		let factor = fitMode === 'pct' ? Number(startZoom) / 100 : 1;
 		let doc = null;
-		let zoom = 1;
+		let base = null; // taille de la page 1 à l'échelle 1
 		let pages = [];
 		let current = 1;
+		let gen = 0;
 
 		function fail() {
 			view.innerHTML = '<p class="logipdf-error">' + window.LogiPDF.error + ' <a href="' + src + '" target="_blank" rel="noopener">' + window.LogiPDF.open + '</a></p>';
 		}
 
+		/* Largeur d'affichage d'une page, en pixels CSS. */
+		function pageWidth() {
+			const availW = Math.max(160, view.clientWidth - 24);
+			if (fitMode === 'pct') return base.width * PT * factor;
+			if (fitMode === 'page') {
+				const availH = Math.max(160, view.clientHeight - 24);
+				return Math.min(availW, availH * base.width / base.height) * factor;
+			}
+			return availW * factor;
+		}
+
 		function render(p) {
-			if (p.rendering || p.scale === zoom) return;
+			if (p.rendering || p.gen === gen) return;
 			p.rendering = true;
+			const myGen = gen;
 			doc.getPage(p.n).then(function (page) {
-				const base = page.getViewport({ scale: 1 });
-				const width = Math.max(200, view.clientWidth - 24) * zoom;
-				const scale = width / base.width;
-				const vp = page.getViewport({ scale: scale });
+				const b = page.getViewport({ scale: 1 });
+				const vp = page.getViewport({ scale: pageWidth() / b.width });
 				const ratio = Math.min(window.devicePixelRatio || 1, 2);
 				const canvas = document.createElement('canvas');
 				canvas.width = Math.floor(vp.width * ratio);
 				canvas.height = Math.floor(vp.height * ratio);
 				canvas.style.width = Math.floor(vp.width) + 'px';
 				canvas.style.height = Math.floor(vp.height) + 'px';
-				const ctx = canvas.getContext('2d');
-				return page.render({ canvasContext: ctx, viewport: vp, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null }).promise.then(function () {
+				return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null }).promise.then(function () {
+					if (myGen !== gen) return;
 					p.el.innerHTML = '';
 					p.el.style.minHeight = '';
 					p.el.appendChild(canvas);
-					p.scale = zoom;
+					p.gen = myGen;
 				});
-			}).catch(function () {}).then(function () { p.rendering = false; });
+			}).catch(function () {}).then(function () { p.rendering = false; if (p.gen !== gen && isShown(p)) render(p); });
 		}
 
-		function sizePlaceholders() {
+		function isShown(p) { return !single || p.n === current; }
+
+		function layout() {
 			if (!doc) return;
-			doc.getPage(1).then(function (page) {
-				const base = page.getViewport({ scale: 1 });
-				const width = Math.max(200, view.clientWidth - 24) * zoom;
-				const h = base.height * (width / base.width);
-				pages.forEach(function (p) {
-					if (p.scale !== zoom) p.el.style.minHeight = Math.floor(h) + 'px';
-					p.el.style.width = Math.floor(width) + 'px';
-				});
+			gen++;
+			const w = pageWidth();
+			const h = w * base.height / base.width;
+			pages.forEach(function (p) {
+				p.el.style.width = Math.floor(w) + 'px';
+				if (p.gen !== gen) p.el.style.minHeight = Math.floor(h) + 'px';
+				p.el.hidden = single && p.n !== current;
 			});
+			view.classList.toggle('is-wide', w > view.clientWidth - 24);
+			if (single || !io) pages.filter(isShown).forEach(render);
+			else pages.forEach(function (p) { io.unobserve(p.el); io.observe(p.el); });
 		}
 
 		function updateLabel() {
@@ -62,11 +82,19 @@
 
 		function goTo(n) {
 			n = Math.min(Math.max(1, n), pages.length);
+			if (single) {
+				current = n;
+				pages.forEach(function (p) { p.el.hidden = p.n !== current; });
+				render(pages[n - 1]);
+				view.scrollTop = 0;
+				updateLabel();
+				return;
+			}
 			const p = pages[n - 1];
 			if (p) view.scrollTo({ top: p.el.offsetTop - view.offsetTop - 8, behavior: 'smooth' });
 		}
 
-		const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+		const io = !single && 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
 			entries.forEach(function (en) {
 				if (!en.isIntersecting) return;
 				const p = pages[Number(en.target.dataset.n) - 1];
@@ -75,13 +103,18 @@
 		}, { root: view, rootMargin: '600px 0px' }) : null;
 
 		view.addEventListener('scroll', function () {
+			if (single) return;
 			const top = view.scrollTop + view.clientHeight / 3;
 			for (let i = 0; i < pages.length; i++) {
-				const el = pages[i].el;
-				if (el.offsetTop - view.offsetTop <= top) current = i + 1;
+				if (pages[i].el.offsetTop - view.offsetTop <= top) current = i + 1;
 			}
 			updateLabel();
 		}, { passive: true });
+
+		view.addEventListener('keydown', function (e) {
+			if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (single) { e.preventDefault(); goTo(current + 1); } }
+			if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (single) { e.preventDefault(); goTo(current - 1); } }
+		});
 
 		box.addEventListener('click', function (e) {
 			const b = e.target.closest('[data-act]');
@@ -91,38 +124,44 @@
 			if (act === 'prev') goTo(current - 1);
 			if (act === 'next') goTo(current + 1);
 			if (act === 'in' || act === 'out') {
-				zoom = Math.min(3, Math.max(0.5, Math.round((zoom + (act === 'in' ? 0.25 : -0.25)) * 100) / 100));
-				sizePlaceholders();
-				pages.forEach(function (p) { p.scale = null; });
-				if (!io) pages.forEach(render);
-				else pages.forEach(function (p) { io.unobserve(p.el); io.observe(p.el); });
+				factor = Math.min(4, Math.max(0.3, Math.round((factor * (act === 'in' ? 1.2 : 1 / 1.2)) * 100) / 100));
+				layout();
+			}
+			if (act === 'fit') {
+				// Alterne : largeur ↔ page entière.
+				fitMode = fitMode === 'width' ? 'page' : 'width';
+				factor = 1;
+				layout();
 			}
 			if (act === 'full') {
 				const fs = document.fullscreenElement || document.webkitFullscreenElement;
 				if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
 				else if (box.requestFullscreen) box.requestFullscreen();
 				else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-				else box.classList.toggle('is-full');
+				else { box.classList.toggle('is-full'); setTimeout(layout, 100); }
 			}
 		});
-		document.addEventListener('fullscreenchange', function () {
-			setTimeout(function () { pages.forEach(function (p) { p.scale = null; }); sizePlaceholders(); pages.forEach(function (p) { if (io) { io.unobserve(p.el); io.observe(p.el); } else render(p); }); }, 150);
+		['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+			document.addEventListener(ev, function () { setTimeout(layout, 150); });
 		});
+		let rt = null;
+		window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (fitMode !== 'pct') layout(); }, 250); });
 
 		window.pdfjsLib.getDocument({ url: src, withCredentials: true }).promise.then(function (d) {
 			doc = d;
-			view.innerHTML = '';
-			for (let n = 1; n <= d.numPages; n++) {
-				const el = document.createElement('div');
-				el.className = 'logipdf-page';
-				el.dataset.n = n;
-				view.appendChild(el);
-				pages.push({ n: n, el: el, scale: null });
-			}
-			sizePlaceholders();
-			updateLabel();
-			if (io) pages.forEach(function (p) { io.observe(p.el); });
-			else pages.forEach(render);
+			return d.getPage(1).then(function (p1) {
+				base = p1.getViewport({ scale: 1 });
+				view.innerHTML = '';
+				for (let n = 1; n <= d.numPages; n++) {
+					const el = document.createElement('div');
+					el.className = 'logipdf-page';
+					el.dataset.n = n;
+					view.appendChild(el);
+					pages.push({ n: n, el: el, gen: -1 });
+				}
+				updateLabel();
+				layout();
+			});
 		}).catch(fail);
 	}
 

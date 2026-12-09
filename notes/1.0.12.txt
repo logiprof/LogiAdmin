@@ -1,0 +1,1 @@
+LogiPDF : réglages d'affichage du site (hauteur, largeur, zoom, page par page, barre d'outils, boutons) modifiables bloc par bloc, bouton ↔ largeur / page entière, et conversion des anciens blocs PDF Embedder en blocs LogiPDF (avec révision).

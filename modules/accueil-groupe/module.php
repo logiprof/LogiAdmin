@@ -416,6 +416,12 @@ final class Logiprof_UM_Connected_Home {
 			return false;
 		}
 
+		// 1.0.10 : page chargée dans un cadre (lecteur de PDF Embedder, intégrations…) ou adresse d'accueil avec
+		// des paramètres : ce n'est pas une visite de l'accueil, on ne renvoie pas vers la page personnelle.
+		if ( self::is_embedded_or_technical_request() ) {
+			return false;
+		}
+
 		return true;
 	}
 
@@ -424,7 +430,20 @@ final class Logiprof_UM_Connected_Home {
 	 * Seules les personnes qui peuvent modifier des contenus sont concernées : un élève qui ajoute
 	 * ces paramètres à une adresse reste envoyé vers sa page d'accueil.
 	 */
-	private static function is_editing_request() {
+	private static function is_embedded_or_technical_request() {
+		$dest = isset( $_SERVER['HTTP_SEC_FETCH_DEST'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_FETCH_DEST'] ) ) ) : '';
+		if ( '' !== $dest && 'document' !== $dest ) {
+			return true; // iframe, frame, embed, object…
+		}
+		foreach ( array_keys( (array) $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification
+			if ( 0 === strpos( (string) $key, 'pdfemb' ) || 0 === strpos( (string) $key, 'pdf-embedder' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+		private static function is_editing_request() {
 		static $editing = null;
 		if ( null !== $editing ) {
 			return $editing;

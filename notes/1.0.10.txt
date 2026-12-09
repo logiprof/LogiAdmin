@@ -1,0 +1,1 @@
+Accueil selon groupe : une page chargée dans un cadre (lecteur PDF Embedder, intégrations) n'est plus renvoyée vers la page personnelle. Corrige le PDF d'une leçon qui affichait LogiClass ou l'accueil personnel à la place du document.

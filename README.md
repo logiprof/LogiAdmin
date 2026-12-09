@@ -1,4 +1,8 @@
-# LogiAdmin by LogiProf — 1.0.9
+# LogiAdmin by LogiProf — 1.0.10
+
+## Nouveautés 1.0.10
+
+- Accueil selon groupe : une page chargée dans un cadre (lecteur PDF Embedder, intégrations) n'est plus renvoyée vers la page personnelle. Corrige le PDF d'une leçon qui affichait LogiClass (ou la page d'accueil personnelle) à la place du document.
 
 ## Nouveautés 1.0.9
 

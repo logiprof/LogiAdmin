@@ -122,6 +122,18 @@ final class LogiAdmin {
 				'cap'     => 'upload_files',
 				'front'   => '',
 			),
+			'logipdf'           => array(
+				'title'   => self::t( 'LogiPDF' ),
+				'menu'    => self::t( 'LogiPDF' ),
+				'group'   => 'site',
+				'text'    => self::t( 'Affiche les PDF des leçons et des pages sans PDF Embedder. Reprend tels quels les PDF déjà publiés avec PDF Embedder, et liste tous les contenus qui en contiennent.' ),
+				'class'   => 'LogiAdmin_LogiPDF',
+				'legacy'  => 'logipdf/logipdf.php',
+				'name'    => 'LogiPDF',
+				'page'    => 'logiadmin-logipdf',
+				'cap'     => 'edit_posts',
+				'front'   => '[logipdf url=""]',
+			),
 			'menu-admin'        => array(
 				'title'   => self::t( 'Menu admin' ),
 				'menu'    => self::t( 'Menu admin' ),

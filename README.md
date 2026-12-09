@@ -1,4 +1,13 @@
-# LogiAdmin by LogiProf — 1.0.10
+# LogiAdmin by LogiProf — 1.0.11
+
+## Nouveautés 1.0.11
+
+- Nouveau module **LogiPDF** (Site) : affiche les PDF des leçons et des pages sans l'extension PDF Embedder.
+  - Reprend tels quels les PDF déjà publiés avec PDF Embedder (blocs et code court [pdf-embedder]), y compris les PDF « sécurisés » de PDF Embedder Premium (réservés aux personnes connectées). Aucun contenu n'est modifié.
+  - Tant que PDF Embedder est actif, LogiPDF le laisse faire : on peut le désactiver quand on veut, et le réactiver pour revenir en arrière.
+  - Lecteur page par page avec zoom, plein écran et téléchargement (PDF.js, inclus : aucun service extérieur).
+  - Nouveau bloc « PDF (LogiPDF) » et code court [logipdf url="…"] pour les prochains PDF.
+  - Page LogiAdmin › LogiPDF : tous les contenus qui affichent un PDF, avec vérification que chaque fichier est bien présent.
 
 ## Nouveautés 1.0.10
 

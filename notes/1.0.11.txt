@@ -1,0 +1,1 @@
+Nouveau module LogiPDF : affiche les PDF des leçons et des pages sans PDF Embedder. Reprend tels quels les PDF déjà publiés (blocs, code court [pdf-embedder], PDF sécurisés de Premium), lecteur avec zoom et plein écran, bloc « PDF (LogiPDF) » et page d'inventaire. Inclut aussi la correction 1.0.10 (PDF Embedder affichait la page d'accueil personnelle).

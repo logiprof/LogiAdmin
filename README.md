@@ -1,4 +1,10 @@
-# LogiAdmin by LogiProf — 1.0.14
+# LogiAdmin by LogiProf — 1.0.15
+
+## Nouveautés 1.0.15
+
+- Menu admin : quand le sous-menu d'un outil s'ouvre (3e niveau), la liste du groupe (2e niveau) reste
+  visible. WordPress la renvoyait hors de l'écran (`top: -1000em`) dès que la souris la quittait ;
+  elle est maintenue tant que le sous-menu est ouvert (`.logiprof-amm-menu-open`).
 
 ## Nouveautés 1.0.14
 

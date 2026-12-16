@@ -89,3 +89,14 @@
 .logiprof-amm-flyout-title {
 	border-left: 3px solid #2fae5f;
 }
+
+/* Tant que le sous-menu d'un outil est ouvert, la liste du groupe reste affichée :
+   WordPress la renvoie hors de l'écran (top: -1000em) dès que la souris la quitte. */
+.js #adminmenu li.logiprof-amm-group.logiprof-amm-menu-open:not(.wp-has-current-submenu) .wp-submenu {
+	top: -1px;
+}
+
+.js #adminmenu li.logiprof-amm-group.logiprof-amm-menu-open:not(.wp-has-current-submenu) > a.menu-top {
+	background-color: #2c3338;
+	color: #72aee6;
+}

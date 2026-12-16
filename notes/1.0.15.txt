@@ -1,0 +1,1 @@
+Nouveautés de la version 1.0.15 : correction du menu latéral. Quand on ouvre le sous-menu d'un outil rangé dans un groupe, la liste des outils du groupe reste affichée à côté.

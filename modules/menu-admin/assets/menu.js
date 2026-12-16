@@ -1,7 +1,9 @@
 (function ($) {
 	'use strict';
 
-	var data = window.logiprofAmmMenu || {};
+	var all = window.logiprofAmmMenu || {};
+
+	function enhanceGroup(data) {
 	var hideTimer = null;
 	var $panel = null;
 	var $activeRow = null;
@@ -148,11 +150,10 @@
 
 	function findRows($submenu) {
 		var homeUrl = normalizeUrl(data.homeUrl);
-		var settingsUrl = normalizeUrl(data.settingsUrl);
 
 		return $submenu.children('li').not('.wp-submenu-head').filter(function () {
 			var href = normalizeUrl($(this).children('a').attr('href'));
-			return href && href !== homeUrl && href !== settingsUrl;
+			return href && href !== homeUrl;
 		});
 	}
 
@@ -208,7 +209,7 @@
 					$('<span />', {
 						'class': 'logiprof-amm-child-indicator',
 						'aria-hidden': 'true',
-						text: '>'
+						text: '›'
 					})
 				);
 			}
@@ -231,5 +232,27 @@
 		$(window).on('resize scroll', hidePanel);
 	}
 
-	$(enhanceMenu);
+	enhanceMenu();
+	}
+
+	// Sur la page d'un outil rangé, WordPress recalcule parfois le menu ouvert après nos filtres :
+	// le groupe qui contient la page courante est rouvert ici, avant l'affichage.
+	function openCurrentGroup() {
+		$('#adminmenu > li.logiprof-amm-group').each(function () {
+			var $li = $(this);
+			if ($li.find('.wp-submenu li.current').length && !$li.hasClass('wp-has-current-submenu')) {
+				$li.removeClass('wp-not-current-submenu').addClass('wp-has-current-submenu wp-menu-open');
+				$li.children('a').removeClass('wp-not-current-submenu').addClass('wp-has-current-submenu wp-menu-open');
+				$('#adminmenu > li.wp-has-current-submenu').not($li).not('.logiprof-amm-group').each(function () {
+					$(this).add($(this).children('a')).removeClass('wp-has-current-submenu wp-menu-open').addClass('wp-not-current-submenu');
+				});
+			}
+		});
+	}
+
+	openCurrentGroup();
+
+	$(function () {
+		(all.groups || []).forEach(enhanceGroup);
+	});
 })(jQuery);

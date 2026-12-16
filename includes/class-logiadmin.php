@@ -138,7 +138,7 @@ final class LogiAdmin {
 				'title'   => self::t( 'Menu admin' ),
 				'menu'    => self::t( 'Menu admin' ),
 				'group'   => 'site',
-				'text'    => self::t( 'Choisit les éléments du menu WordPress à garder et range les autres dans « Menu admin ».' ),
+				'text'    => self::t( 'Personnalise le menu latéral en plein écran : ordre, outils gardés et groupes d’outils créés à votre goût.' ),
 				'class'   => 'Logiprof_Admin_Menu_Manager',
 				'legacy'  => 'logiprof-admin-menu-manager/logiprof-admin-menu-manager.php',
 				'name'    => 'Logiprof Admin Menu Manager',
@@ -431,7 +431,7 @@ final class LogiAdmin {
 		}
 
 		// Page d'accueil du menu « Menu admin » (fonction de l'outil Menu admin).
-		if ( 'logiprof-admin-menu-manager' === $page ) {
+		if ( 'logiprof-admin-menu-manager' === $page || 0 === strpos( $page, 'logiprof-amm-g-' ) ) {
 			return 'menu-admin';
 		}
 
@@ -721,10 +721,10 @@ final class LogiAdmin {
 
 			case 'compteurs':
 				$users   = count_users();
-				$lessons = (int) wp_count_posts( 'lesson' )->publish;
+				$lessons = (int) ( wp_count_posts( 'lesson' )->publish ?? 0 );
 				$total   = (int) $users['total_users'];
 				$facts[] = array( number_format_i18n( $total ), _n( 'compte', 'comptes', $total, 'logiadmin' ) );
-				$facts[] = array( number_format_i18n( (int) wp_count_posts( 'course' )->publish ), __( 'cours', 'logiadmin' ) );
+				$facts[] = array( number_format_i18n( (int) ( wp_count_posts( 'course' )->publish ?? 0 ) ), __( 'cours', 'logiadmin' ) );
 				$facts[] = array( number_format_i18n( $lessons ), _n( 'leçon', 'leçons', $lessons, 'logiadmin' ) );
 				break;
 
@@ -755,7 +755,10 @@ final class LogiAdmin {
 			case 'menu-admin':
 				$hidden  = get_option( 'logiprof_amm_hidden_slugs', array() );
 				$count   = is_array( $hidden ) ? count( $hidden ) : 0;
-				$facts[] = array( number_format_i18n( $count ), _n( 'élément rangé dans Menu admin', 'éléments rangés dans Menu admin', $count, 'logiadmin' ) );
+				$groups  = get_option( 'logiprof_amm_groups', array() );
+				$ngroups = is_array( $groups ) ? count( array_diff_key( $groups, array( 'menu-admin' => 1 ) ) ) : 0;
+				$facts[] = array( number_format_i18n( $count ), _n( 'outil rangé', 'outils rangés', $count, 'logiadmin' ) );
+				$facts[] = array( number_format_i18n( $ngroups ), _n( 'groupe créé', 'groupes créés', $ngroups, 'logiadmin' ) );
 				break;
 		}
 

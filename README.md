@@ -1,4 +1,23 @@
-# LogiAdmin by LogiProf — 1.0.12
+# LogiAdmin by LogiProf — 1.0.13
+
+## Nouveautés 1.0.13
+
+- **Menu admin revu : interface plein écran « Personnaliser le menu »** (LogiAdmin › Menu admin). La barre
+  d'administration et le menu WordPress sont masqués ; bandeau, tuiles et pictogrammes à la charte LogiOne.
+  L'accueil propose : Organiser le menu, Groupes d'outils, Sauvegarde, et des raccourcis vers les autres
+  personnalisations LogiAdmin.
+- **Organiser le menu** : tableau en colonnes. La première montre le menu principal tel qu'il apparaîtra ;
+  les suivantes sont les groupes. Glisser-déposer, liste « Placer dans » (clavier, tactile), recherche,
+  avertissement en cas de changements non enregistrés. Un groupe se crée directement depuis le tableau.
+- **Groupes d'outils** : nom, icône (32 Dashicons) et couleur (vert, anthracite, jaune, blanc). Chaque groupe
+  non vide devient une entrée du menu latéral, avec sous-menu au survol (pages de chaque outil), une page
+  « Vue d'ensemble » en tuiles, et reste ouvert quand on est sur la page d'un de ses outils. Jusqu'à
+  20 groupes. Supprimer un groupe remet ses outils dans le menu principal.
+- **Sauvegarde** : export et import de l'organisation en .json, remise à zéro.
+- Données : `logiprof_amm_hidden_slugs` et `logiprof_amm_menu_order` sont conservés et gardent leur sens ;
+  s'y ajoutent `logiprof_amm_groups` et `logiprof_amm_placement`. Ce qui était rangé dans « Menu admin »
+  reste dans ce groupe par défaut (renommable, non supprimable). Les outils absents au moment de
+  l'enregistrement (extension désactivée) gardent leur rangement.
 
 ## Nouveautés 1.0.12
 

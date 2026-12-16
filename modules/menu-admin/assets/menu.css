@@ -1,25 +1,25 @@
-#toplevel_page_logiprof-admin-menu-manager .wp-submenu {
+#adminmenu li.logiprof-amm-group .wp-submenu {
 	max-height: calc(100vh - 48px);
 	overflow-x: hidden;
 	overflow-y: auto;
 }
 
-#toplevel_page_logiprof-admin-menu-manager.logiprof-amm-menu-open .wp-submenu {
+#adminmenu li.logiprof-amm-group.logiprof-amm-menu-open .wp-submenu {
 	display: block;
 }
 
-#toplevel_page_logiprof-admin-menu-manager .wp-submenu li.logiprof-amm-parent > a {
+#adminmenu li.logiprof-amm-group .wp-submenu li.logiprof-amm-parent > a {
 	position: relative;
 	padding-right: 28px;
 }
 
-#toplevel_page_logiprof-admin-menu-manager .wp-submenu li.logiprof-amm-active > a,
-#toplevel_page_logiprof-admin-menu-manager .wp-submenu li.logiprof-amm-has-children > a:focus {
+#adminmenu li.logiprof-amm-group .wp-submenu li.logiprof-amm-active > a,
+#adminmenu li.logiprof-amm-group .wp-submenu li.logiprof-amm-has-children > a:focus {
 	color: #fff;
 	background: #2271b1;
 }
 
-#toplevel_page_logiprof-admin-menu-manager .logiprof-amm-child-indicator {
+#adminmenu li.logiprof-amm-group .logiprof-amm-child-indicator {
 	position: absolute;
 	right: 10px;
 	top: 50%;
@@ -74,4 +74,18 @@
 	color: #fff;
 	background: #2271b1;
 	outline: none;
+}
+
+/* Groupes : une fine bande de couleur repère chaque groupe dans le menu. */
+#adminmenu li.logiprof-amm-group > a.menu-top {
+	box-shadow: inset 3px 0 0 var(--amm-group, #2fae5f);
+}
+
+#adminmenu li.logiprof-amm-color-vert { --amm-group: #2fae5f; }
+#adminmenu li.logiprof-amm-color-anthracite { --amm-group: #8c96a3; }
+#adminmenu li.logiprof-amm-color-jaune { --amm-group: #f5c400; }
+#adminmenu li.logiprof-amm-color-blanc { --amm-group: #f0f0f1; }
+
+.logiprof-amm-flyout-title {
+	border-left: 3px solid #2fae5f;
 }

@@ -300,7 +300,7 @@ final class Logiprof_Admin_Menu_Manager {
 					_n( '%s outil rangé dans ce groupe. Choisissez-en un pour l’ouvrir.', '%s outils rangés dans ce groupe. Choisissez-en un pour l’ouvrir.', count( $items ), 'logiprof-admin-menu-manager' ),
 					number_format_i18n( count( $items ) )
 				),
-				'actions' => current_user_can( 'manage_options' ) ? '<a class="button" href="' . esc_url( self::studio_url( 'organiser' ) ) . '">' . esc_html__( 'Personnaliser le menu', 'logiprof-admin-menu-manager' ) . '</a>' : '',
+				'actions' => LogiAdmin_Access::is_owner() ? '<a class="button" href="' . esc_url( self::studio_url( 'organiser' ) ) . '">' . esc_html__( 'Personnaliser le menu', 'logiprof-admin-menu-manager' ) . '</a>' : '',
 			)
 		);
 

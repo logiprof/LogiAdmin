@@ -191,6 +191,7 @@ final class LogiAdmin {
 		add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ), 20 );
 		add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
+		LogiAdmin_Access::init();
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_action( 'admin_post_logiadmin_save_modules', array( __CLASS__, 'handle_save_modules' ) );
 		add_action( 'admin_post_logiadmin_switch_legacy', array( __CLASS__, 'handle_switch_legacy' ) );
@@ -571,7 +572,7 @@ final class LogiAdmin {
 
 	public static function notices() {
 		$key = self::current_screen_key();
-		$can = current_user_can( 'activate_plugins' );
+		$can = current_user_can( 'activate_plugins' ) && LogiAdmin_Access::is_owner();
 
 		// Ancienne extension encore active : l'outil LogiAdmin correspondant est en pause.
 		if ( self::$conflicts && $can ) {
@@ -644,6 +645,7 @@ final class LogiAdmin {
 		}
 
 		LogiAdmin_Updater::render_card();
+		LogiAdmin_Access::render_card();
 
 		if ( current_user_can( 'manage_options' ) ) {
 			self::render_modules_form( $disabled );
@@ -713,7 +715,7 @@ final class LogiAdmin {
 				break;
 
 			case 'sensei-shortcodes':
-				$courses = (int) wp_count_posts( 'course' )->publish;
+				$courses = (int) ( wp_count_posts( 'course' )->publish ?? 0 );
 				$profils = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = %s", '_logiprof_allowed_profile_roles' ) );
 				$facts[] = array( number_format_i18n( $courses ), _n( 'cours publié', 'cours publiés', $courses, 'logiadmin' ) );
 				$facts[] = array( number_format_i18n( $profils ), _n( 'cours avec profils', 'cours avec profils', $profils, 'logiadmin' ) );

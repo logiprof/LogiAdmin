@@ -1,4 +1,20 @@
-# LogiAdmin by LogiProf — 1.0.13
+# LogiAdmin by LogiProf — 1.0.14
+
+## Nouveautés 1.0.14
+
+- **Accès réservé à un seul compte** (`includes/class-logiadmin-access.php`). Option `logiadmin_owner` :
+  le premier administrateur qui ouvre l'administration après la mise à jour devient propriétaire.
+  Les autres comptes, même administrateurs : menu LogiAdmin masqué, pages LogiAdmin refusées (403),
+  actions admin-post et ajax de LogiAdmin refusées (repérées par le fichier qui les traite), liens
+  Désactiver/Supprimer retirés de la liste des extensions, pas de bouton « ↔ Marges » sur le site.
+- Restent ouverts à tous : ce que les outils font sur le site (accueil selon le groupe, compteurs,
+  LogiPDF, largeur des leçons), les groupes du menu latéral et leur page « Vue d'ensemble », le lien
+  « Voir l'accueil public » de la barre d'administration pour les rédacteurs.
+- Carte « Accès à LogiAdmin » sur le tableau de bord : compte propriétaire, et « Confier LogiAdmin à un
+  autre compte administrateur ». Si le compte est supprimé ou perd son rôle d'administrateur, l'accès
+  n'est plus réservé jusqu'à la prochaine ouverture par un administrateur.
+- Secours : `define( 'LOGIADMIN_OWNER', 'identifiant' );` dans wp-config.php fixe le compte, ou
+  `wp option delete logiadmin_owner` avec WP-CLI.
 
 ## Nouveautés 1.0.13
 

@@ -1586,3 +1586,8 @@ a.lad-tile:hover .lad-tile-art {
 .lad-update-notes p {
 	margin: 0;
 }
+
+/* Carte « Accès à LogiAdmin » */
+body.logiadmin-screen .logiadmin-access { margin-top: 24px; }
+body.logiadmin-screen .logiadmin-access summary { cursor: pointer; color: var(--lad-green); font-weight: 600; }
+body.logiadmin-screen .lad-inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }

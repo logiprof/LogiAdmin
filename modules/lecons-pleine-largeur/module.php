@@ -280,7 +280,7 @@ final class LPL_Sensei_Pleine_Largeur {
 	 * ------------------------------------------------------------------ */
 
 	private static function est_admin() {
-		return is_user_logged_in() && current_user_can( 'manage_options' );
+		return is_user_logged_in() && LogiAdmin_Access::is_owner();
 	}
 
 	/** Le bouton « ↔ Marges » : sur toutes les pages du site, pour les administrateurs, hors éditeur Divi. */
